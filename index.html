@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gladmore | Pearl Executive POS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --primary: #064e3b; 
+            --accent: #d97706; 
+            --bg-light: #f8fafc;
+            /* Optimized Transparency */
+            --card-glass: rgba(255, 255, 255, 0.55);
+            --inner-glass: rgba(255, 255, 255, 0.25);
+            --success: #10b981;
+            --danger: #ef4444; 
+            --text-dark: #0f172a;
+            --soft-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+        }
+        
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--primary);
+            background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), 
+                              url('https://images.unsplash.com/photo-1543353071-873f17a7a088?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; color: var(--text-dark);
+        }
+
+        .app-card { 
+            background: var(--card-glass); 
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            width: 92%; max-width: 460px; border-radius: 32px; padding: 35px; 
+            box-shadow: var(--soft-shadow);
+            position: relative; max-height: 90vh; overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-live { 
+            background: var(--primary); color: white; border: none; padding: 16px; border-radius: 20px; 
+            width: 100%; font-weight: 800; cursor: pointer; transition: all 0.25s ease;
+            text-transform: uppercase; letter-spacing: 1px; margin-top: 15px;
+        }
+
+        .btn-live:hover { transform: translateY(-2px); filter: brightness(1.2); }
+        .btn-gold { background: var(--accent); color: white; }
+        .btn-logout { background: #334155; padding: 8px 15px; font-size: 11px; width: auto; margin: 0; }
+
+        input, select { 
+            width: 100%; padding: 15px; border: 1px solid rgba(0,0,0,0.1); border-radius: 16px; 
+            margin-top: 8px; box-sizing: border-box; font-family: inherit; font-weight: 600;
+            background: var(--inner-glass); color: var(--text-dark);
+        }
+
+        .rev-box { 
+            background: rgba(6, 78, 59, 0.85); color: white; padding: 25px; border-radius: 24px; 
+            text-align: center; margin: 20px 0; position: relative;
+        }
+
+        .section-label { font-weight: 800; font-size: 11px; color: #1e293b; display: block; margin-top: 20px; text-transform: uppercase; }
+
+        .mgmt-item { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 12px; border-bottom: 1px solid rgba(0,0,0,0.05); font-size: 14px;
+        }
+
+        .qty-badge { background: var(--primary); color: white; padding: 4px 12px; border-radius: 10px; font-size: 12px; font-weight: 800; }
+
+        .pending-card {
+            background: rgba(255,255,255,0.35);
+            border: 1px solid rgba(255,255,255,0.4);
+            padding: 15px; border-radius: 20px; margin-bottom: 12px;
+        }
+
+        .close-circle {
+            width: 38px; height: 38px; border-radius: 12px; background: rgba(255,255,255,0.4); display: flex; 
+            align-items: center; justify-content: center; cursor: pointer;
+        }
+
+        .hidden { display: none !important; }
+
+        .receipt-area {
+            background: #fff; border: 2px dashed #cbd5e1; padding: 20px; border-radius: 12px;
+            margin-top: 20px; font-family: 'Courier New', Courier, monospace; color: #000;
+        }
+
+        .dev-credit {
+            margin-top: 25px; font-size: 10px; color: #1e293b; text-align: center; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="lockScreen" class="app-card" style="text-align: center;">
+        <div style="margin-bottom: 20px;">
+            <div style="width: 70px; height: 70px; background: var(--primary); border-radius: 24px; margin: 0 auto; display: flex; align-items: center; justify-content: center; color: white; font-size: 35px; box-shadow: 0 15px 25px rgba(0,0,0,0.3);">G</div>
+            <h2 style="margin-top: 15px; letter-spacing: -1px; font-weight: 800;">GLADMORE <span style="color:var(--accent)">EXE</span></h2>
+            <p style="color: #1e293b; font-size: 13px;">Enterprise Secure Access</p>
+        </div>
+        <input type="password" id="sysPass" placeholder="ENTER PIN" style="text-align:center; font-size: 20px; letter-spacing: 6px;">
+        <button class="btn-live" onclick="unlock()">ENTER SYSTEM</button>
+        <div class="dev-credit">Developed by Munyutu 0792264119</div>
+    </div>
+
+    <div id="userDash" class="app-card hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <button class="btn-live btn-logout" onclick="logout()">LOGOUT</button>
+            <div class="close-circle" onclick="openAdmin()">⚙️</div>
+        </div>
+        
+        <h2 style="margin: 15px 0 0 0; font-weight: 800;">Service Desk</h2>
+
+        <label class="section-label">Find Item</label>
+        <input type="text" id="waiterSearch" placeholder="🔍 Search menu..." oninput="refreshUI()">
+        <select id="menuSelect"></select>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div>
+                <label class="section-label">Server</label>
+                <select id="waiterSelect"></select>
+            </div>
+            <div>
+                <label class="section-label">Table / Client</label>
+                <input type="text" id="custName" placeholder="T-5" style="margin-top:8px;">
+            </div>
+        </div>
+
+        <button class="btn-live" onclick="submitOrder()">GENERATE BILL</button>
+        
+        <div id="receiptContainer" class="hidden">
+            <div id="receiptView" class="receipt-area"></div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <button class="btn-live" style="background:#0f172a;" onclick="window.print()">PRINT</button>
+                <button class="btn-live btn-gold" onclick="closeReceipt()">NEXT</button>
+            </div>
+        </div>
+        <div class="dev-credit">Developed by Munyutu 0792264119</div>
+    </div>
+
+    <div id="adminDash" class="app-card hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 style="margin:0; font-weight: 800;">Manager Overview</h3>
+            <div class="close-circle" onclick="closeAdmin()">&times;</div>
+        </div>
+
+        <div class="rev-box">
+            <button style="position:absolute; top:15px; right:15px; background:none; border:none; color:white; opacity:0.5; cursor:pointer;" onclick="resetDay()">🔄</button>
+            <small style="opacity: 0.8; font-weight: 600;">TOTAL PAID SALES</small>
+            <div id="revTotal" style="font-size:38px; font-weight:800; margin: 5px 0;">Ksh 0</div>
+            
+            <div style="display:flex; justify-content: space-around; margin-top: 15px; background: rgba(255,255,255,0.1); border-radius: 15px; padding: 10px;">
+                <div><small style="display:block; font-size:9px;">PENDING</small><b id="pendingCount">0</b></div>
+                <div style="border-left: 1px solid rgba(255,255,255,0.2); padding-left: 15px;">
+                    <small style="display:block; font-size:9px;">VALUE</small><b id="pendingRev">Ksh 0</b>
+                </div>
+            </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <button class="btn-live" style="font-size: 11px; background:#1e293b;" onclick="showHistory()">RECORDS</button>
+            <button class="btn-live btn-gold" style="font-size: 11px;" onclick="showDailyTally()">STOCK TALLY</button>
+        </div>
+
+        <label class="section-label">Find Pending Order</label>
+        <input type="text" id="adminOrderSearch" placeholder="🔍 Search Order ID, Table or Item..." oninput="renderAdmin()" style="background: rgba(255,255,255,0.6); border: 1px solid var(--primary);">
+        
+        <div id="queue" style="margin-top:10px;"></div>
+
+        <div style="background: rgba(255,255,255,0.2); padding:20px; border-radius:24px; margin-top: 20px; border: 1px solid rgba(255,255,255,0.3);">
+            <label class="section-label" style="margin-top:0;">Inventory & Servers</label>
+            <div style="display:flex; gap:8px; margin-bottom: 10px;">
+                <input type="text" id="newItemName" placeholder="Food Item">
+                <input type="number" id="newItemPrice" placeholder="Ksh" style="width:100px;">
+                <button class="btn-live" style="margin:8px 0 0 0; padding:10px; width:60px;" onclick="addItem()">+</button>
+            </div>
+            <div style="display:flex; gap:8px;">
+                <input type="text" id="newWaiterName" placeholder="Waiter Name">
+                <button class="btn-live btn-gold" style="margin:8px 0 0 0; padding:10px; width:60px;" onclick="addWaiter()">+</button>
+            </div>
+            
+            <label class="section-label">Manage Inventory List</label>
+            <input type="text" id="mgmtSearch" placeholder="🔍 Filter inventory..." oninput="refreshUI()" style="margin-bottom: 10px;">
+            
+            <div id="mgmtList" style="max-height: 150px; overflow-y: auto;"></div>
+        </div>
+        <div class="dev-credit">Developed by Munyutu 0792264119</div>
+    </div>
+
+    <div id="historyPop" class="app-card hidden" style="position:fixed; z-index:1000; height:80vh; width:90%">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <b id="historyTitle" style="font-size: 18px;">Records</b>
+            <div class="close-circle" onclick="document.getElementById('historyPop').classList.add('hidden')">&times;</div>
+        </div>
+        <div id="historyList" style="margin-top:15px;"></div>
+    </div>
+
+    <script>
+        const PIN = "0792264119";
+        let db = JSON.parse(localStorage.getItem('gladmore_v9')) || {
+            menu: [{n:"Fish Ugali", p:600}, {n:"Beef Pilau", p:450}],
+            waiters: ["Gladmore"],
+            pending: [],
+            sold: []
+        };
+
+        // System Access
+        function unlock() {
+            const input = document.getElementById('sysPass').value;
+            if(input === PIN) {
+                document.getElementById('lockScreen').classList.add('hidden');
+                document.getElementById('userDash').classList.remove('hidden');
+                document.getElementById('sysPass').value = "";
+                refreshUI();
+            } else { 
+                alert("WRONG PIN"); 
+            }
+        }
+
+        function logout() {
+            document.getElementById('userDash').classList.add('hidden');
+            document.getElementById('adminDash').classList.add('hidden');
+            document.getElementById('lockScreen').classList.remove('hidden');
+        }
+
+        // UI Management
+        function refreshUI() {
+            const q = document.getElementById('waiterSearch').value.toLowerCase();
+            document.getElementById('menuSelect').innerHTML = db.menu.filter(i => i.n.toLowerCase().includes(q))
+                .map(i => `<option value="${i.p}">${i.n} - Ksh ${i.p}</option>`).join('');
+            document.getElementById('waiterSelect').innerHTML = db.waiters.map(i => `<option value="${i}">${i}</option>`).join('');
+
+            // Inventory Filter Logic
+            const mq = document.getElementById('mgmtSearch').value.toLowerCase();
+            let mgmtHtml = `<p style="font-size:10px; color:var(--accent); font-weight:800; margin-top:10px;">MENU ITEMS</p>`;
+            mgmtHtml += db.menu.filter(i => i.n.toLowerCase().includes(mq)).map((item) => `
+                <div class="mgmt-item">
+                    <span>${item.n}</span>
+                    <b>Ksh ${item.p} <span style="color:red; cursor:pointer; margin-left:10px;" onclick="deleteItem('${item.n}')">×</span></b>
+                </div>`).join('');
+            
+            mgmtHtml += `<p style="font-size:10px; color:var(--accent); font-weight:800; margin-top:15px;">SERVERS</p>`;
+            mgmtHtml += db.waiters.filter(w => w.toLowerCase().includes(mq)).map((w) => `
+                <div class="mgmt-item">
+                    <span>${w}</span>
+                    <b style="color:red; cursor:pointer;" onclick="deleteWaiter('${w}')">×</b>
+                </div>`).join('');
+            
+            document.getElementById('mgmtList').innerHTML = mgmtHtml;
+        }
+
+        // Order Processing
+        function submitOrder() {
+            const m = document.getElementById('menuSelect');
+            if(!m.value) return;
+            const name = m.options[m.selectedIndex].text.split(" - ")[0];
+            const price = parseInt(m.value);
+            const waiter = document.getElementById('waiterSelect').value;
+            const cust = document.getElementById('custName').value || "Walk-in";
+            
+            const newOrder = { 
+                id: Date.now(), 
+                orderId: Math.floor(1000 + Math.random() * 9000), 
+                waiter, 
+                item: name, 
+                price, 
+                customer: cust, 
+                time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) 
+            };
+
+            db.pending.push(newOrder);
+            save();
+            
+            document.getElementById('receiptContainer').classList.remove('hidden');
+            document.getElementById('receiptView').innerHTML = `
+                <center><h2 style="margin:0">GLADMORE EXE</h2><p style="font-size:11px">OFFICIAL BILL</p></center>
+                <hr>
+                <p><b>Order ID:</b> #${newOrder.orderId}<br><b>Table/Cust:</b> ${cust}<br><b>Waiter:</b> ${waiter}<br><b>Time:</b> ${newOrder.time}</p>
+                <p><b>Item:</b> ${name}</p>
+                <hr>
+                <h2 style="text-align:right; margin:0">Total: Ksh ${price}</h2>
+                <br>
+                <center><p style="font-size:12px; font-style:italic; border-top: 1px solid #eee; padding-top: 10px;">"Thank you for dining with us!<br>We value your patronage."</p></center>
+            `;
+        }
+
+        function renderAdmin() {
+            const searchQuery = document.getElementById('adminOrderSearch').value.toLowerCase();
+            const filteredPending = db.pending.filter(o => 
+                o.orderId.toString().includes(searchQuery) || o.customer.toLowerCase().includes(searchQuery) || o.item.toLowerCase().includes(searchQuery)
+            );
+
+            document.getElementById('queue').innerHTML = filteredPending.map(o => `
+                <div class="pending-card">
+                    <div style="display:flex; justify-content:space-between; align-items:start;">
+                        <div>
+                            <b style="font-size:16px;">${o.item}</b><br>
+                            <small>ID: #${o.orderId} | Table: ${o.customer}</small>
+                        </div>
+                        <div style="text-align:right">
+                            <b style="color:var(--primary)">Ksh ${o.price}</b><br>
+                            <span style="font-size:10px; background:#fef3c7; color:#92400e; padding:2px 8px; border-radius:10px;">🕒 ${o.time}</span>
+                        </div>
+                    </div>
+                    <button class="btn-live" style="margin-top:10px; padding:10px; font-size:11px; background:var(--success);" onclick="approve(${o.id}, ${o.price})">COLLECT CASH & CLEAR</button>
+                </div>
+            `).join('') || "<p style='text-align:center; opacity:0.6'>No matching orders found.</p>";
+            
+            document.getElementById('revTotal').innerText = `Ksh ${db.sold.reduce((s,i) => s + i.price, 0)}`;
+            document.getElementById('pendingRev').innerText = `Ksh ${db.pending.reduce((s,i) => s + i.price, 0)}`;
+            document.getElementById('pendingCount').innerText = db.pending.length;
+        }
+
+        function approve(id, billAmount) {
+            const tendered = prompt(`Order Total: Ksh ${billAmount}\nEnter Amount Received:`);
+            if (tendered === null) return;
+            const paid = parseInt(tendered);
+            if (isNaN(paid)) return alert("Invalid amount.");
+            const change = paid - billAmount;
+            if (change >= 0) alert(`Payment Success!\nChange: Ksh ${change}`);
+            else if (!confirm(`Underpaid by Ksh ${Math.abs(change)}. Clear anyway?`)) return;
+
+            const idx = db.pending.findIndex(o => o.id === id);
+            db.sold.push({ ...db.pending.splice(idx, 1)[0], date: new Date().toLocaleString() });
+            save(); renderAdmin();
+        }
+
+        // Inventory Handlers
+        function addItem() {
+            const n = document.getElementById('newItemName').value;
+            const p = document.getElementById('newItemPrice').value;
+            if(n && p) { db.menu.push({n, p: parseInt(p)}); save(); refreshUI(); document.getElementById('newItemName').value=""; document.getElementById('newItemPrice').value=""; }
+        }
+
+        function addWaiter() {
+            const w = document.getElementById('newWaiterName').value;
+            if(w) { db.waiters.push(w); save(); refreshUI(); document.getElementById('newWaiterName').value = ""; }
+        }
+
+        function deleteItem(name) { 
+            db.menu = db.menu.filter(item => item.n !== name); 
+            save(); refreshUI(); 
+        }
+
+        function deleteWaiter(name) { 
+            db.waiters = db.waiters.filter(w => w !== name); 
+            save(); refreshUI(); 
+        }
+
+        // System Functions
+        function save() { localStorage.setItem('gladmore_v9', JSON.stringify(db)); }
+        function openAdmin() { if(prompt("Admin PIN") === PIN) { document.getElementById('userDash').classList.add('hidden'); document.getElementById('adminDash').classList.remove('hidden'); renderAdmin(); refreshUI(); } }
+        function closeAdmin() { document.getElementById('adminDash').classList.add('hidden'); document.getElementById('userDash').classList.remove('hidden'); }
+        function resetDay() { if(confirm("Clear all records for today?")) { db.sold = []; db.pending = []; save(); renderAdmin(); } }
+        function closeReceipt() { document.getElementById('receiptContainer').classList.add('hidden'); document.getElementById('custName').value=""; }
+        
+        function showHistory() {
+            document.getElementById('historyTitle').innerText = "Sales History";
+            document.getElementById('historyPop').classList.remove('hidden');
+            document.getElementById('historyList').innerHTML = db.sold.map(i => `
+                <div style="padding:12px; border-bottom:1px solid rgba(0,0,0,0.05);">
+                    <div style="display:flex; justify-content:space-between"><b>#${i.orderId} - ${i.item}</b> <b>Ksh ${i.price}</b></div>
+                    <small style="color:#64748b">${i.date} | Server: ${i.waiter}</small>
+                </div>`).reverse().join('') || "No sales records found.";
+        }
+
+        function showDailyTally() {
+            const tally = {};
+            db.sold.forEach(s => tally[s.item] = (tally[s.item] || 0) + 1);
+            document.getElementById('historyTitle').innerText = "Stock Tally";
+            document.getElementById('historyPop').classList.remove('hidden');
+            document.getElementById('historyList').innerHTML = Object.entries(tally).map(([item, count]) => `
+                <div class="mgmt-item"><span>${item}</span><b class="qty-badge">${count} Sold</b></div>
+            `).join('') || "No items sold yet.";
+        }
+    </script>
+</body>
+</html>
